@@ -1,0 +1,83 @@
+import os, re
+
+src = "dfx-piplab-update_12.html"
+dst = "dfx-piplab-update_13.html"
+
+with open(src, "r", encoding="utf-8") as f:
+    html = f.read()
+
+# Replace :root color variables with balanced Black + Silver + Red theme
+new_root = """        :root {
+            --bg-primary: #070709;
+            --bg-secondary: rgba(18, 17, 20, 0.90);
+            --bg-input: #0d0d10;
+            --border-color: rgba(203, 213, 225, 0.24);
+            --border-subtle: rgba(226, 232, 240, 0.11);
+            --text-primary: #f8fafc;
+            --text-secondary: #b0b7c3;
+            --accent-primary: #e2e8f0;
+            --accent-primary-dark: #94a3b8;
+            --accent-red-bright: #ef4444;
+            --accent-red-bg: rgba(239, 68, 68, 0.16);
+            --accent-green: #e2e8f0;
+            --accent-green-bg: rgba(226, 232, 240, 0.12);
+            --accent-gold: #cbd5e1;
+        }"""
+
+html = re.sub(r':root\s*\{[^}]*\}', new_root, html, count=1)
+
+# Update body background gradients to Black + Silver + subtle Red balance
+new_body_bg = """            background-image:
+                radial-gradient(circle at 84% 14%, rgba(239, 68, 68, 0.13) 0%, transparent 46%),
+                radial-gradient(circle at 16% 78%, rgba(203, 213, 225, 0.10) 0%, transparent 52%),
+                linear-gradient(rgba(203, 213, 225, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(203, 213, 225, 0.03) 1px, transparent 1px);"""
+
+html = re.sub(r'background-image:\s*radial-gradient[^;]*;', new_body_bg, html, count=1)
+
+# Balance pill-badge, hero-menu-badge, result-hero, active tab, and brand logo
+html = html.replace('rgba(56, 189, 248, 0.1)', 'rgba(239, 68, 68, 0.10)')
+html = html.replace('rgba(56, 189, 248, 0.28)', 'rgba(239, 68, 68, 0.34)')
+html = html.replace('color: #bae6fd;', 'color: #e2e8f0;')
+html = html.replace('rgba(56, 189, 248, 0.14)', 'rgba(239, 68, 68, 0.14)')
+html = html.replace('rgba(56, 189, 248, 0.3)', 'rgba(239, 68, 68, 0.35)')
+html = html.replace('rgba(56, 189, 248, 0.35)', 'rgba(239, 68, 68, 0.36)')
+html = html.replace('rgba(56, 189, 248, 0.25)', 'rgba(239, 68, 68, 0.26)')
+html = html.replace('rgba(56, 189, 248, 0.18)', 'rgba(239, 68, 68, 0.18)')
+html = html.replace('rgba(56, 189, 248, 0.16)', 'rgba(239, 68, 68, 0.16)')
+html = html.replace('rgba(56, 189, 248, 0.15)', 'rgba(239, 68, 68, 0.15)')
+html = html.replace('rgba(56, 189, 248, 0.06)', 'rgba(239, 68, 68, 0.06)')
+html = html.replace('linear-gradient(145deg, rgba(30, 58, 95, 0.45) 0%, rgba(15, 23, 42, 0.9) 100%)',
+                    'linear-gradient(145deg, rgba(60, 16, 20, 0.55) 0%, rgba(15, 16, 20, 0.94) 100%)')
+html = html.replace('linear-gradient(145deg, rgba(39, 44, 53, 0.76) 0%, rgba(10, 12, 16, 0.96) 72%)',
+                    'linear-gradient(145deg, rgba(45, 18, 22, 0.52) 0%, rgba(12, 13, 16, 0.96) 72%)')
+html = html.replace('rgba(52,211,153,0.14)', 'rgba(239,68,68,0.16)')
+html = html.replace('rgba(52,211,153,0.42)', 'rgba(239,68,68,0.45)')
+html = html.replace('color:#a7f3d0;', 'color:#fecaca;')
+html = html.replace('#38bdf8', '#ef4444')
+html = html.replace('rgba(56,189,248,0.14)', 'rgba(239,68,68,0.16)')
+html = html.replace('#34d399', '#e2e8f0')
+html = html.replace('rgba(52,211,153,0.14)', 'rgba(226,232,240,0.12)')
+html = html.replace('rgba(52, 211, 153, 0.4)', 'rgba(226, 232, 240, 0.35)')
+html = html.replace('rgba(52, 211, 153, 0.06)', 'rgba(226, 232, 240, 0.06)')
+html = html.replace('rgba(30, 41, 59, 0.85)', 'rgba(24, 24, 28, 0.95)')
+html = html.replace('linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96))',
+                    'linear-gradient(135deg, rgba(38, 16, 20, 0.92), rgba(14, 15, 18, 0.98))')
+
+# Ensure SVG background overlay uses silver/red balance
+html = re.sub(r'<svg class="bg-chart-overlay"[\s\S]*?</svg>', '''<svg class="bg-chart-overlay" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <path d="M -50 680 Q 320 640, 560 520 T 1050 360 T 1500 140" fill="none" stroke="#ef4444" stroke-width="2" stroke-opacity="0.45"/>
+    <path d="M -50 720 Q 350 670, 620 570 T 1120 420 T 1500 220" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 6" stroke-opacity="0.35"/>
+</svg>''', html)
+
+# Ensure Main Menu button & Live Calc remain clean and visible
+html = html.replace('<span>Main Menu</span>', '<span>Main Menu</span>')
+
+with open(dst, "w", encoding="utf-8") as f:
+    f.write(html)
+
+print("Generated:", dst, "Size:", os.path.getsize(dst))
+print("Remaining #38bdf8:", html.count("#38bdf8"))
+print("Remaining #34d399:", html.count("#34d399"))
+print("Red accents (#ef4444):", html.count("#ef4444"))
+print("Silver accents (#e2e8f0):", html.count("#e2e8f0"))
